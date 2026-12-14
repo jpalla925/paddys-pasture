@@ -46,8 +46,9 @@ export default function WaiverPage() {
 }
 
 function WaiverPicker() {
-  const templates = Object.values(CURRENT_TEMPLATES)
-  // Only one waiver so far: skip the extra tap.
+  // Drafts (wording not yet approved) stay off the picker; their direct link still works.
+  const templates = Object.values(CURRENT_TEMPLATES).filter((t) => !t.pendingApproval)
+  // Only one waiver: skip the extra tap.
   if (templates.length === 1) return <Navigate to={`/waiver/${templates[0].id}`} replace />
 
   return (
@@ -69,6 +70,7 @@ function blankValues(template) {
   const v = {}
   for (const f of template.fields) if (!f.derived) v[f.key] = ''
   for (const a of template.acknowledgments) v[a.key] = false
+  for (const sg of template.signatures) if (sg.adopt) v[`sig_${sg.key}`] = false
   return v
 }
 
@@ -95,6 +97,7 @@ function WaiverForm({ template }) {
   function focusFirstError(errs) {
     const order = [
       ...template.fields.map((f) => f.key),
+      ...template.signatures.filter((sg) => sg.adopt).map((sg) => `sig_${sg.key}`),
       ...template.acknowledgments.map((a) => a.key),
       'signature',
     ]
@@ -178,6 +181,7 @@ function WaiverForm({ template }) {
   }
 
   const err = (key) => errors[key]
+  const multiSign = template.signatures.some((sg) => sg.adopt)
   // Live preview of derived fields (e.g. age from date of birth). The server
   // recomputes these itself when the waiver is signed.
   const derived = typeof template.derive === 'function' ? template.derive(values, new Date()) : {}
@@ -186,6 +190,11 @@ function WaiverForm({ template }) {
     <div className="container waiver-page">
       <form onSubmit={handleSubmit} noValidate>
         {/* ---------------- the document ---------------- */}
+        {template.pendingApproval && (
+          <div className="waiver-draft-banner" role="note">
+            <strong>Draft.</strong> This form's wording is waiting for approval. Please don't use it for real clients yet.
+          </div>
+        )}
         <article className="card waiver-doc">
           <header className="waiver-doc-header">
             <h1>{template.title}</h1>
@@ -193,13 +202,47 @@ function WaiverForm({ template }) {
             <p className="text-muted waiver-doc-org">{template.orgLine}</p>
           </header>
           {template.intro && <p>{template.intro}</p>}
-          {template.sections.map((s) => (
-            <section key={s.heading} className={s.style === 'warning' ? 'waiver-warning' : 'waiver-section'}>
-              <h2>{s.heading}</h2>
-              {s.paragraphs.map((p, i) => (
-                <p key={i} className={s.style === 'warning' && p === 'WARNING' ? 'waiver-warning-label' : undefined}>{p}</p>
-              ))}
-            </section>
+          {template.sections.map((s, idx) => (
+            <div key={idx}>
+              {s.style === 'part' ? (
+                <h2 className="waiver-part">{s.heading}</h2>
+              ) : s.style === 'bullets' ? (
+                <ul className="waiver-bullets">{s.paragraphs.map((p, i) => <li key={i}>{p}</li>)}</ul>
+              ) : (
+                <section className={`${s.style === 'warning' ? 'waiver-warning' : 'waiver-section'} ${s.pendingApproval ? 'waiver-pending' : ''}`}>
+                  {s.heading && <h2>{s.heading}</h2>}
+                  {s.paragraphs.map((p, i) => (
+                    <p key={i} className={p === 'WARNING' || (p.length > 20 && p === p.toUpperCase()) ? 'waiver-warning-label' : undefined}>{p}</p>
+                  ))}
+                  {s.pendingApproval && <p className="waiver-pending-note">Proposed wording, awaiting approval.</p>}
+                </section>
+              )}
+
+              {/* Tap-to-sign lines: the drawn signature (below) is placed on each one. */}
+              {(s.signatureSlots ?? []).map((key) => {
+                const slot = template.signatures.find((sg) => sg.key === key)
+                const k = `sig_${key}`
+                return (
+                  <div key={k} className="waiver-sigline-wrap">
+                    <label className={`consent-row waiver-sigline ${err(k) ? 'waiver-ack--invalid' : ''}`}>
+                      <input id={`wf-${k}`} type="checkbox" checked={values[k] === true}
+                        aria-invalid={!!err(k)} onChange={(e) => setValue(k, e.target.checked)} />
+                      <span>
+                        <span className="waiver-sigline-action">{values[k] ? 'Signed' : 'Tap to sign'}</span>
+                        <span className="waiver-sigline-label">{slot?.label}</span>
+                      </span>
+                    </label>
+                    {err(k) && <p className="waiver-field-error">{err(k)}</p>}
+                  </div>
+                )
+              })}
+              {(s.countersignSlots ?? []).length > 0 && (
+                <p className="waiver-countersign-note">
+                  Signed later by: {s.countersignSlots
+                    .map((r) => template.countersignatures.find((c) => c.role === r)?.label ?? r).join(', ')}
+                </p>
+              )}
+            </div>
           ))}
         </article>
 
@@ -261,10 +304,12 @@ function WaiverForm({ template }) {
 
         {/* ---------------- signature ---------------- */}
         <section className="card waiver-sign">
-          <h2>{template.signatures[0].label}</h2>
+          <h2>{multiSign ? 'Your signature' : template.signatures[0].label}</h2>
           <p id="wf-sign-note" className="text-muted waiver-sign-note">
-            By drawing your signature and tapping <strong>Sign waiver</strong>, you are signing this
-            document electronically (see Section 9). Today's date and time are added automatically.
+            {multiSign
+              ? <>Draw your signature once. It will be placed on each line you tapped to sign above. By tapping <strong>Sign waiver</strong>, you are signing this document electronically.</>
+              : <>By drawing your signature and tapping <strong>Sign waiver</strong>, you are signing this document electronically{template.id === 'pp_adult' ? ' (see Section 9)' : ''}.</>}
+            {' '}Today's date and time are added automatically.
           </p>
           <div id="wf-signature" tabIndex={-1}>
             <SignaturePad onChange={onSignature} disabled={sending} invalid={!!err('signature')} describedBy="wf-sign-note" />

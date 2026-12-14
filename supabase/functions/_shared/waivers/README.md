@@ -32,5 +32,12 @@ No imports from npm or `Deno.*` in here — keep these files pure data + pure fu
 | pp_adult    | ppAdult.2026-12.js    | built           |
 | pp_minor    | ppMinor.2026-12.js    | built           |
 | pp_boarding | ppBoarding.2026-12.js | built           |
-| luxe_adult  | -                     | after countersigning |
-| luxe_youth  | -                     | after countersigning |
+| luxe_adult  | luxeAdult.2026-12.js  | built, pending approval of e-signing wording |
+| luxe_youth  | luxeYouth.2026-12.js  | built, pending approval of e-signing wording |
+
+## Pending approval
+
+`pendingApproval: true` hides a template from the `/waiver` picker and shows a
+DRAFT banner on its page (the direct link still works, for testing). Both Luxe
+templates are pending until the replacement for "Electronic signing through
+DocHub" (luxeCommon.js) is approved. Once approved, flip the flag to false.

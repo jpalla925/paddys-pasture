@@ -19,7 +19,7 @@ import { createClient } from 'jsr:@supabase/supabase-js@2'
 import { sendEmail } from '../_shared/email.ts'
 import { getCurrentTemplate } from '../_shared/waivers/index.js'
 import { validateSubmission } from '../_shared/waivers/validate.js'
-import { buildWaiverPdf, formatEastern } from './buildWaiverPdf.js'
+import { buildWaiverPdf, formatEastern } from '../_shared/waiverPdf.js'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -32,6 +32,8 @@ const RATE_LIMIT_PER_HOUR = 20          // per IP; a barn event on shared Wi-Fi 
 const BUCKET = 'waivers'
 // Where "new waiver signed" notices go. Optional secret; defaults to the barn inbox.
 const NOTIFY_TO = Deno.env.get('WAIVER_NOTIFY_EMAIL') ?? 'Howdy@paddyspastures.com'
+// Optional: the on-site trainer's address, copied on Luxe Equine waivers.
+const LUXE_NOTIFY_TO = Deno.env.get('LUXE_NOTIFY_EMAIL') ?? null
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
@@ -193,6 +195,7 @@ Deno.serve(async (req) => {
               <h2 style="color: #2F4A3D;">Thanks for signing, ${escapeHtml(signerName)}</h2>
               <p>Your signed copy of the <strong>${escapeHtml(docName)}</strong> is attached.
               Please keep it for your records.</p>
+              ${needsCountersign ? '<p>Barn staff will add their countersignatures next. You\'ll get the completed copy by email when that\'s done.</p>' : ''}
               <p style="color:#666; font-size: 13px;">Signed ${escapeHtml(when)}<br/>
               Reference: ${id}</p>
               <p style="color:#666; font-size: 13px;">Questions? Reply to this email or call the barn.</p>
@@ -205,23 +208,26 @@ Deno.serve(async (req) => {
       }
     }
 
-    try {
-      await sendEmail({
-        to: NOTIFY_TO,
-        subject: `Waiver signed: ${template.shortName} - ${signerName}`,
-        html: `
-          <div style="font-family: sans-serif; color: #22302a; max-width: 500px;">
-            <p><strong>${escapeHtml(signerName)}</strong> signed the <strong>${escapeHtml(docName)}</strong>.</p>
-            <p>${escapeHtml(when)}<br/>
-            ${signerPhone ? `Phone: ${escapeHtml(signerPhone)}<br/>` : ''}
-            ${signerEmail ? `Email: ${escapeHtml(signerEmail)}<br/>` : ''}
-            Reference: ${id}</p>
-            ${needsCountersign ? '<p><strong>This waiver needs staff countersignatures in Paddy\'s Gate.</strong></p>' : ''}
-            <p style="color:#666; font-size: 13px;">The signed PDF is in Paddy's Gate under Signed Waivers.</p>
-          </div>`,
-      })
-    } catch (e) {
-      console.error('submit-waiver: barn notification email failed', id, e)
+    const notifyList = [NOTIFY_TO, ...(template.id.startsWith('luxe_') && LUXE_NOTIFY_TO ? [LUXE_NOTIFY_TO] : [])]
+    for (const to of notifyList) {
+      try {
+        await sendEmail({
+          to,
+          subject: `Waiver signed: ${template.shortName} - ${signerName}`,
+          html: `
+            <div style="font-family: sans-serif; color: #22302a; max-width: 500px;">
+              <p><strong>${escapeHtml(signerName)}</strong> signed the <strong>${escapeHtml(docName)}</strong>.</p>
+              <p>${escapeHtml(when)}<br/>
+              ${signerPhone ? `Phone: ${escapeHtml(signerPhone)}<br/>` : ''}
+              ${signerEmail ? `Email: ${escapeHtml(signerEmail)}<br/>` : ''}
+              Reference: ${id}</p>
+              ${needsCountersign ? '<p><strong>This waiver needs staff countersignatures in Paddy\'s Gate.</strong></p>' : ''}
+              <p style="color:#666; font-size: 13px;">The signed PDF is in Paddy's Gate under Signed Waivers.</p>
+            </div>`,
+        })
+      } catch (e) {
+        console.error('submit-waiver: barn notification email failed', id, e)
+      }
     }
 
     return json({ ok: true, submission_id: id, emailed_copy: emailedCopy })

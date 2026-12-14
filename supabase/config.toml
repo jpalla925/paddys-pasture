@@ -468,3 +468,9 @@ enabled = true
 verify_jwt = false
 import_map = "./functions/submit-waiver/deno.json"
 entrypoint = "./functions/submit-waiver/index.ts"
+
+[functions.countersign-waiver]
+enabled = true
+verify_jwt = false
+import_map = "./functions/countersign-waiver/deno.json"
+entrypoint = "./functions/countersign-waiver/index.ts"

@@ -4,7 +4,11 @@
  * @typedef {Object} WaiverSection
  * @property {string}   heading
  * @property {string[]} paragraphs
- * @property {'warning'} [style]   Rendered as a boxed statutory warning.
+ * @property {'warning'|'part'|'bullets'} [style]  warning = boxed; part = new addendum/page heading; bullets = list.
+ * @property {string[]} [signatureSlots]   Signer's signature lines placed after this section (keys from template.signatures).
+ * @property {string[]} [countersignSlots] Staff signature lines placed after this section (roles).
+ * @property {string[]} [showFields]       Field keys whose answers are printed after this section in the PDF.
+ * @property {boolean}  [pendingApproval]  Marks wording that is not yet approved.
  */
 
 /**
@@ -35,7 +39,10 @@
  * @property {WaiverField[]} fields
  * @property {{key:string,text:string}[]} acknowledgments   All required.
  * @property {{nameKey:string,emailKey:string,phoneKey:string}} signer
- * @property {{key:string,label:string}[]} signatures       Places the signer signs.
+ * @property {{key:string,label:string,adopt?:boolean}[]} signatures  Places the signer signs. adopt: the signer
+ *           taps each line to place their drawn signature there (multi-signature forms).
+ * @property {boolean} [pendingApproval]   Hidden from the picker; DRAFT banner on the page.
+ * @property {'top'|'bottom'} [fieldsPosition]  Where the PDF prints the answers (default bottom).
  * @property {{role:'luxe_rep'|'pp_rep'|'kevin'|'theresa',label:string}[]} countersignatures
  * @property {(clean:Object, now:Date) => Object} [derive]   Values for derived fields.
  * @property {(clean:Object, now:Date) => Object} [check]    Extra rules; returns { fieldKey: message }.

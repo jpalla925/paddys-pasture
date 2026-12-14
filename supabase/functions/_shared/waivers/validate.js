@@ -69,5 +69,14 @@ export function validateSubmission(template, formData, now = new Date()) {
     clean[ack.key] = data[ack.key] === true
   }
 
+  // Multi-signature forms: the signer taps each signature line to place their
+  // drawn signature there. Every line must be signed.
+  for (const sig of template.signatures) {
+    if (!sig.adopt) continue
+    const key = `sig_${sig.key}`
+    if (data[key] !== true) errors[key] = 'Tap to sign this line.'
+    clean[key] = data[key] === true
+  }
+
   return { ok: Object.keys(errors).length === 0, errors, clean }
 }

@@ -832,3 +832,35 @@ input.input-invalid, select[aria-invalid="true"] { border-color: var(--error); }
   width: 18px; height: 18px; flex-shrink: 0; margin: 1px 0 0; padding: 0;
   accent-color: var(--forest); cursor: pointer;
 }
+
+/* Waiver: multi-signature (Luxe) forms */
+.waiver-part {
+  font-size: 20px !important; text-align: center; margin: 32px 0 12px !important;
+  padding-top: 20px; border-top: 2px solid var(--tan);
+}
+.waiver-bullets { margin: 0 0 8px; padding-left: 22px; }
+.waiver-bullets li { margin-bottom: 4px; }
+.waiver-sigline-wrap { margin: 12px 0 4px; }
+.waiver-sigline { color: var(--text); font-size: 15px; margin-bottom: 4px; border-style: dashed; }
+.waiver-sigline:has(input:checked) { border-style: solid; }
+.waiver-sigline-action { display: block; font-weight: 700; color: var(--forest); }
+.waiver-sigline-label { display: block; font-size: 13px; color: var(--muted); }
+.waiver-countersign-note { font-size: 13px; color: var(--muted); font-style: italic; margin: 4px 0 12px; }
+.waiver-draft-banner {
+  background: #fff4e5; border: 1px solid var(--saddle); color: var(--text);
+  border-radius: 8px; padding: 12px 14px; margin-bottom: 16px; font-size: 15px;
+}
+.waiver-pending { background: #fff4e5; border-radius: 6px; padding: 6px 8px; }
+.waiver-pending-note { font-size: 12px; color: var(--saddle); margin: 2px 0 0 !important; }
+
+/* Admin: countersigning Luxe waivers */
+.signed-waivers-filter { display: flex; align-items: center; gap: 8px; font-size: 14px; margin: 0 0 10px; cursor: pointer; }
+.signed-waivers-filter input { width: 16px; height: 16px; margin: 0; accent-color: var(--forest); }
+.signed-waiver-buttons { flex-wrap: wrap; justify-content: flex-end; }
+.countersign-panel { margin: 10px 0 0; padding: 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--cream); }
+.countersign-panel h4 { margin: 0 0 8px; }
+.countersign-list { list-style: none; margin: 0 0 12px; padding: 0; font-size: 14px; }
+.countersign-list li { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border-bottom: 1px solid var(--tan); }
+.countersign-done { color: var(--forest); }
+.countersign-form .signature-canvas { height: 140px; }
+.countersign-submit { margin-top: 12px; }

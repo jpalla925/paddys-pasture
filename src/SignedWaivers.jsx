@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { supabase } from './supabaseClient'
+import CountersignPanel from './CountersignPanel'
 import { ALL_VERSIONS } from '../supabase/functions/_shared/waivers/index.js'
 import { displayValue } from '../supabase/functions/_shared/waivers/format.js'
 
@@ -26,6 +27,8 @@ export default function SignedWaivers() {
   const [search, setSearch] = useState('')
   const [expanded, setExpanded] = useState(null)
   const [reloadKey, setReloadKey] = useState(0)
+  const [pendingOnly, setPendingOnly] = useState(false)
+  const [countersigning, setCountersigning] = useState(null)   // row id with the countersign panel open
 
   useEffect(() => {
     if (!open) return
@@ -42,12 +45,15 @@ export default function SignedWaivers() {
 
   const filtered = useMemo(() => {
     if (!rows) return []
+    const base = pendingOnly ? rows.filter((r) => r.status === 'awaiting_countersignature') : rows
     const q = search.trim().toLowerCase()
-    if (!q) return rows
-    return rows.filter((r) =>
+    if (!q) return base
+    return base.filter((r) =>
       [r.signer_name, r.signer_email, r.signer_phone, templateFor(r)?.shortName]
         .some((v) => v?.toLowerCase().includes(q)))
-  }, [rows, search])
+  }, [rows, search, pendingOnly])
+
+  const pendingCount = rows?.filter((r) => r.status === 'awaiting_countersignature').length ?? 0
 
   async function openPdf(row) {
     // Open the tab synchronously (inside the click) so phones don't block it as
@@ -80,6 +86,12 @@ export default function SignedWaivers() {
         <>
           <input type="search" className="search-input" placeholder="Search name, email, phone or waiver"
             value={search} onChange={(e) => setSearch(e.target.value)} />
+          {pendingCount > 0 && (
+            <label className="signed-waivers-filter">
+              <input type="checkbox" checked={pendingOnly} onChange={(e) => setPendingOnly(e.target.checked)} />
+              Only show waivers needing countersignature ({pendingCount})
+            </label>
+          )}
           {error && <p className="form-error">{error}</p>}
           {rows === null && !error && <p className="text-muted">Loading...</p>}
           {rows && filtered.length === 0 && (
@@ -103,6 +115,13 @@ export default function SignedWaivers() {
                       </div>
                     </div>
                     <div className="signed-waiver-buttons">
+                      {row.status === 'awaiting_countersignature' && t && (
+                        <button type="button" className="btn btn-small"
+                          onClick={() => setCountersigning(countersigning === row.id ? null : row.id)}
+                          aria-expanded={countersigning === row.id}>
+                          {countersigning === row.id ? 'Close' : 'Countersign'}
+                        </button>
+                      )}
                       <button type="button" className="btn-secondary btn-small"
                         onClick={() => setExpanded(isOpen ? null : row.id)} aria-expanded={isOpen}>
                         {isOpen ? 'Less' : 'Details'}
@@ -110,6 +129,10 @@ export default function SignedWaivers() {
                       <button type="button" className="btn btn-small" onClick={() => openPdf(row)}>PDF</button>
                     </div>
                   </div>
+                  {countersigning === row.id && t && (
+                    <CountersignPanel row={row} template={t}
+                      onChanged={() => { setCountersigning(null); setReloadKey((k) => k + 1) }} />
+                  )}
                   {isOpen && (
                     <dl className="signed-waiver-details">
                       {(t?.fields ?? []).map((f) => (
