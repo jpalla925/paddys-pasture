@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { supabase } from './supabaseClient'
 import { ALL_VERSIONS } from '../supabase/functions/_shared/waivers/index.js'
+import { displayValue } from '../supabase/functions/_shared/waivers/format.js'
 
 // Admin-only list of signed waivers. RLS (migration 161039) allows only admins
 // to read waiver_submissions and the files in the private 'waivers' bucket;
@@ -114,7 +115,7 @@ export default function SignedWaivers() {
                       {(t?.fields ?? []).map((f) => (
                         <div key={f.key}>
                           <dt>{f.label}</dt>
-                          <dd>{row.form_data?.[f.key] || '-'}</dd>
+                          <dd>{displayValue(f, row.form_data?.[f.key]) || '-'}</dd>
                         </div>
                       ))}
                       <div><dt>Waiver version</dt><dd>{row.template_version}</dd></div>

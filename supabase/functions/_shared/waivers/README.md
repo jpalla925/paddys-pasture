@@ -30,7 +30,7 @@ No imports from npm or `Deno.*` in here — keep these files pure data + pure fu
 | id          | file                  | status          |
 |-------------|-----------------------|-----------------|
 | pp_adult    | ppAdult.2026-12.js    | built           |
-| pp_minor    | -                     | next            |
-| pp_boarding | -                     | next            |
+| pp_minor    | ppMinor.2026-12.js    | built           |
+| pp_boarding | ppBoarding.2026-12.js | built           |
 | luxe_adult  | -                     | after countersigning |
 | luxe_youth  | -                     | after countersigning |

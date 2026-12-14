@@ -100,7 +100,10 @@ Deno.serve(async (req) => {
       return json({ error: 'This waiver was updated. Please reload the page and sign again.', code: 'stale_version' }, 409)
     }
 
-    const { ok, errors, clean } = validateSubmission(template, body.form)
+    // The server's clock is the signing time; derived fields (a minor's age)
+    // are computed against it, never taken from the browser.
+    const signedAt = new Date()
+    const { ok, errors, clean } = validateSubmission(template, body.form, signedAt)
     if (!ok) return json({ error: 'Please fix the highlighted fields.', fields: errors }, 422)
 
     const signaturePng = decodePngDataUrl(body.signature_png)
@@ -111,7 +114,6 @@ Deno.serve(async (req) => {
     // 3. Evidence, from the request -- not from the browser's payload.
     const ip = clientIp(req)
     const userAgent = (req.headers.get('user-agent') ?? '').slice(0, 500) || null
-    const signedAt = new Date()
 
     // 1b. Rate limit per IP, counted from the submissions table itself.
     if (ip) {

@@ -17,6 +17,7 @@
  * @property {number}  [maxLength]    Defaults to 200.
  * @property {string}  [pattern]      Regex source, checked on both client and server.
  * @property {{value:string,label:string}[]} [options]  For type 'choice'.
+ * @property {boolean} [derived]    Computed by template.derive(), never typed by the signer.
  */
 
 /**
@@ -36,6 +37,8 @@
  * @property {{nameKey:string,emailKey:string,phoneKey:string}} signer
  * @property {{key:string,label:string}[]} signatures       Places the signer signs.
  * @property {{role:'luxe_rep'|'pp_rep'|'kevin'|'theresa',label:string}[]} countersignatures
+ * @property {(clean:Object, now:Date) => Object} [derive]   Values for derived fields.
+ * @property {(clean:Object, now:Date) => Object} [check]    Extra rules; returns { fieldKey: message }.
  */
 
 export {}

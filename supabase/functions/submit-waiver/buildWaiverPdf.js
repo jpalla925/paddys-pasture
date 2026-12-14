@@ -7,6 +7,7 @@
 // anything a signer types goes through safe() so an emoji can't crash the build.
 
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib'
+import { displayValue } from '../_shared/waivers/format.js'
 
 const PAGE_W = 612   // US Letter, points
 const PAGE_H = 792
@@ -173,10 +174,7 @@ export async function buildWaiverPdf({ template, form, signaturePng, submissionI
 
   const labelW = 150
   for (const field of template.fields) {
-    let value = safe(form[field.key]) || '-'
-    if (field.type === 'choice') {
-      value = (field.options ?? []).find(o => o.value === form[field.key])?.label ?? value
-    }
+    const value = safe(displayValue(field, form[field.key])) || '-'
     const lines = wrap(value, regular, 10, CONTENT_W - labelW)
     ensure(lines.length * 13.5)
     page.drawText(safe(field.label), { x: M, y: y - 10, size: 9, font: bold, color: MUTED })

@@ -67,7 +67,7 @@ function WaiverPicker() {
 
 function blankValues(template) {
   const v = {}
-  for (const f of template.fields) v[f.key] = ''
+  for (const f of template.fields) if (!f.derived) v[f.key] = ''
   for (const a of template.acknowledgments) v[a.key] = false
   return v
 }
@@ -178,6 +178,9 @@ function WaiverForm({ template }) {
   }
 
   const err = (key) => errors[key]
+  // Live preview of derived fields (e.g. age from date of birth). The server
+  // recomputes these itself when the waiver is signed.
+  const derived = typeof template.derive === 'function' ? template.derive(values, new Date()) : {}
 
   return (
     <div className="container waiver-page">
@@ -203,18 +206,27 @@ function WaiverForm({ template }) {
         {/* ---------------- the signer's details ---------------- */}
         <section className="card waiver-fields">
           <h2>{template.fieldsHeading}</h2>
-          {template.fields.map((f) => (
+          {template.fields.map((f) => f.derived ? (
+            <div key={f.key} className="waiver-field waiver-derived">
+              <span className="field-label">{f.label}</span>
+              <span className="waiver-derived-value">{derived[f.key] || '-'}</span>
+            </div>
+          ) : (
             <div key={f.key} className="waiver-field">
               <label className="field-label" htmlFor={`wf-${f.key}`}>
                 {f.label}{f.required && <span className="waiver-required" aria-hidden="true"> *</span>}
               </label>
               {f.type === 'choice' ? (
-                <select id={`wf-${f.key}`} value={values[f.key]} required={f.required}
-                  aria-invalid={!!err(f.key)} aria-describedby={err(f.key) ? `wf-${f.key}-err` : undefined}
-                  onChange={(e) => setValue(f.key, e.target.value)}>
-                  <option value="">Choose...</option>
-                  {(f.options ?? []).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-                </select>
+                <div id={`wf-${f.key}`} role="radiogroup" tabIndex={-1} className="waiver-choices"
+                  aria-invalid={!!err(f.key)} aria-describedby={err(f.key) ? `wf-${f.key}-err` : undefined}>
+                  {(f.options ?? []).map((o) => (
+                    <label key={o.value} className={`consent-row waiver-choice ${err(f.key) ? 'waiver-ack--invalid' : ''}`}>
+                      <input type="radio" name={f.key} value={o.value} checked={values[f.key] === o.value}
+                        onChange={() => setValue(f.key, o.value)} />
+                      <span>{o.label}</span>
+                    </label>
+                  ))}
+                </div>
               ) : (
                 <input id={`wf-${f.key}`} type={f.type} value={values[f.key]} required={f.required}
                   autoComplete={f.autoComplete ?? 'off'} maxLength={f.maxLength ?? 200}

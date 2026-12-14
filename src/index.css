@@ -821,3 +821,14 @@ input.input-invalid, select[aria-invalid="true"] { border-color: var(--error); }
 }
 .signed-waiver-details dt { color: var(--muted); font-size: 12px; }
 .signed-waiver-details dd { margin: 0; overflow-wrap: anywhere; }
+
+/* Waiver: computed fields (age) and radio choices (board type) */
+.waiver-derived { margin-bottom: 12px; }
+.waiver-derived-value { display: block; padding: 10px 0 0; font-weight: 600; }
+.waiver-choices { margin-bottom: 8px; }
+.waiver-choices:focus { outline: none; }
+.waiver-choice { font-size: 15px; color: var(--text); margin-bottom: 8px; }
+.consent-row input[type="radio"] {
+  width: 18px; height: 18px; flex-shrink: 0; margin: 1px 0 0; padding: 0;
+  accent-color: var(--forest); cursor: pointer;
+}
