@@ -15,6 +15,8 @@ import ReplyByLink from './ReplyByLink'
 import InstallPrompt from './InstallPrompt';
 import AccountDetails from './AccountDetails'
 import SupportFooter from './SupportFooter'
+import WaiverPage from './WaiverPage'
+import SignedWaivers from './SignedWaivers'
 
 // What RequireAuth needs to decide which onboarding step (if any) to show.
 const PROFILE_SELECT = 'full_name, role, must_change_password, emergency_contact_phone, photo_permission'
@@ -64,6 +66,7 @@ function MainApp({ session, profile, refreshKey, setRefreshKey }) {
           {isAdmin && <NewBoardedHorses refreshSignal={refreshKey} onSaved={() => setRefreshKey((k) => k + 1)} />}
           <TreatmentChecklist userId={session.user.id} />
           <HorseGrid refreshSignal={refreshKey} isAdmin={isAdmin} />
+          {isAdmin && <SignedWaivers />}
           <hr className="divider" />
           <StaffInbox userId={session.user.id} />  
         </>
@@ -160,6 +163,10 @@ function App() {
           /r/:token is secured by the token itself: every read and write goes
           through thread_via_token() / reply_via_token() in the database. */}
       <Route path="/r/:token" element={<ReplyByLink />} />
+      {/* /waiver is open to anyone with the QR code. The page itself can't read
+          or write any table; submit-waiver (Edge Function) does the saving. */}
+      <Route path="/waiver" element={<WaiverPage />} />
+      <Route path="/waiver/:templateId" element={<WaiverPage />} />
 
       {/* Private */}
       <Route path="/horse/:horseId/print" element={
