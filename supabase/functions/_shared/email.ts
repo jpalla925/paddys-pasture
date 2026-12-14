@@ -7,13 +7,19 @@
 const FROM = 'Paddy\'s Gate <noreply@paddyspastures.com>'
 const REPLY_TO = 'Howdy@paddyspastures.com'
 
+interface EmailAttachment {
+  filename: string
+  content: string   // base64
+}
+
 interface SendEmailArgs {
   to: string
   subject: string
   html: string
+  attachments?: EmailAttachment[]   // optional; used for signed-waiver PDFs
 }
 
-export async function sendEmail({ to, subject, html }: SendEmailArgs): Promise<{ id: string }> {
+export async function sendEmail({ to, subject, html, attachments }: SendEmailArgs): Promise<{ id: string }> {
   const apiKey = Deno.env.get('RESEND_API_KEY')
   if (!apiKey) {
     throw new Error('RESEND_API_KEY is not set')
@@ -31,6 +37,7 @@ export async function sendEmail({ to, subject, html }: SendEmailArgs): Promise<{
       to,
       subject,
       html,
+      ...(attachments?.length ? { attachments } : {}),
     }),
   })
 

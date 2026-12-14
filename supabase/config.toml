@@ -463,3 +463,8 @@ enabled = true
 verify_jwt = false
 import_map = "./functions/notify-sms-opt-in/deno.json"
 entrypoint = "./functions/notify-sms-opt-in/index.ts"
+[functions.submit-waiver]
+enabled = true
+verify_jwt = false
+import_map = "./functions/submit-waiver/deno.json"
+entrypoint = "./functions/submit-waiver/index.ts"
