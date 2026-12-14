@@ -14,6 +14,7 @@ import TreatmentChecklist from './TreatmentChecklist'
 import ReplyByLink from './ReplyByLink'
 import InstallPrompt from './InstallPrompt';
 import AccountDetails from './AccountDetails'
+import SupportFooter from './SupportFooter'
 
 // What RequireAuth needs to decide which onboarding step (if any) to show.
 const PROFILE_SELECT = 'full_name, role, must_change_password, emergency_contact_phone, photo_permission'
@@ -111,29 +112,42 @@ function RequireAuth({ children }) {
 
   if (loading) return <p className="page-loading">Loading...</p>
   if (!session) return <Auth />
-  if (profileError) return <p className="page-loading">{profileError}</p>
   // Wait for the profile: without it we can't tell which steps are needed
   // (and an admin would briefly see the boarder view).
-  if (!profile) return <p className="page-loading">Loading...</p>
+  if (!profile && !profileError) return <p className="page-loading">Loading...</p>
 
-  // Force temp-password users to set a real one before anything else
-  if (profile?.must_change_password) {
-    return (
-      <ChangePassword
-        userId={session.user.id}
-        role={profile?.role}
-        onDone={reloadProfile}
-      />
-    )
+  // Every signed-in screen -- including first-login setup and the catch-up
+  // step, where people are most likely to get stuck -- ends with the support
+  // footer, so it's added once here rather than in each screen.
+  return (
+    <>
+      {signedInScreen()}
+      <SupportFooter role={profile?.role} />
+    </>
+  )
+
+  function signedInScreen() {
+    if (profileError) return <p className="page-loading">{profileError}</p>
+
+    // Force temp-password users to set a real one before anything else
+    if (profile.must_change_password) {
+      return (
+        <ChangePassword
+          userId={session.user.id}
+          role={profile.role}
+          onDone={reloadProfile}
+        />
+      )
+    }
+
+    // Boarders who finished setup before the emergency contact and photo
+    // question existed get a one-time catch-up step.
+    if (needsProfileDetails(profile)) {
+      return <AccountDetails userId={session.user.id} mode="onboarding" onDone={reloadProfile} />
+    }
+
+    return children({ session, profile })
   }
-
-  // Boarders who finished setup before the emergency contact and photo
-  // question existed get a one-time catch-up step.
-  if (needsProfileDetails(profile)) {
-    return <AccountDetails userId={session.user.id} mode="onboarding" onDone={reloadProfile} />
-  }
-
-  return children({ session, profile })
 }
 
 function App() {

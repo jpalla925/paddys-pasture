@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { supabase } from './supabaseClient'
+import { BARN_PHONE, BARN_PHONE_TEL } from './support'
 
 // Public reply page: /r/:token (no login).
 //
@@ -12,7 +13,6 @@ import { supabase } from './supabaseClient'
 // Without a valid token, this page can't read or write anything.
 
 const MAX_LEN = 2000
-const BARN_PHONE = '(941) 442-5648'
 
 function formatTime(iso) {
   return new Date(iso).toLocaleString('en-US', {
@@ -85,7 +85,7 @@ export default function ReplyByLink() {
           <h3>Paddy's Gate</h3>
           <p>This link is invalid or has expired.</p>
           <p className="text-muted">
-            Reply in the app, or call the barn at <a href={`tel:${BARN_PHONE.replace(/\D/g, '')}`}>{BARN_PHONE}</a>.
+            Reply in the app, or call the barn at <a href={BARN_PHONE_TEL}>{BARN_PHONE}</a>.
           </p>
         </div>
       </div>

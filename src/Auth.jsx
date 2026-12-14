@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { supabase } from './supabaseClient'
+import SupportFooter from './SupportFooter'
 
 export default function Auth() {
   const [email, setEmail] = useState('')
@@ -37,6 +38,8 @@ export default function Auth() {
         <p className="login-legal">
           <a href ="/about">About</a> · <a href="/sms-terms">SMS Terms</a> · <a href="/privacy">Privacy Policy</a>
         </p>
+
+        <SupportFooter />
       </div>
     </div>
   )
