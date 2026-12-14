@@ -1,6 +1,6 @@
 // Luxe Equine LLC — Boarding Stable Visitor Equine Activity Agreement (YOUTH)
 // Source: "Luxe_Equine_Youth_Waiver_for_DocHub_1.pdf". Pages 1-2 come from
-// luxeCommon.js. Text VERBATIM except the pending e-signing paragraph.
+// luxeCommon.js. Text VERBATIM except the e-signing paragraph (approved Dec 14, 2026).
 //
 // The natural guardian signs every client line:
 //   page 2: participant acknowledging the equine warning (see note below);
@@ -9,10 +9,9 @@
 //   page 4: parent/guardian (photo permission); parent in individual capacity
 // Staff countersign page 2 (Luxe rep) and page 3 (all four roles).
 //
-// NOTE (open question for Theresa): the paper form has a "Participant
-// signature acknowledging the equine warning" line. Here the guardian signs it
-// on the child's behalf. If she wants the child to sign that line themselves,
-// it needs a second signature box.
+// The paper form's "Participant signature acknowledging the equine warning"
+// line is signed by the guardian on the child's behalf (Theresa confirmed,
+// Dec 14, 2026: no separate signature box for the child).
 
 import {
   LUXE_HEADER, LUXE_COUNTERSIGNATURES, LUXE_PAGE1_SECTIONS, luxePage2Sections,
@@ -27,7 +26,6 @@ export const luxeYouth_2026_12 = {
   ...LUXE_HEADER,
   shortName: 'Luxe Equine Youth Agreement',
   audience: 'Luxe Equine lessons and riding: under 18, signed by a parent or guardian.',
-  pendingApproval: true,
   fieldsPosition: 'top',
 
   sections: [

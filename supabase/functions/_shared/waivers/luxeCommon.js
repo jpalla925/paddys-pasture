@@ -21,12 +21,10 @@ export const LUXE_COUNTERSIGNATURES = [
   { role: 'theresa',  label: 'Theresa Dermody' },
 ]
 
-// PENDING APPROVAL. The PDF says "Electronic signing through DocHub. If I sign
-// electronically, I agree to receive and sign this agreement and its addendum
-// through DocHub. ..." -- untrue once it's signed in Paddy's Gate. Proposed
-// wording below only swaps the system's name. Until Theresa (or her attorney)
-// approves it, both Luxe templates are marked pendingApproval: hidden from the
-// /waiver picker and shown with a DRAFT banner.
+// The PDF says "Electronic signing through DocHub. If I sign electronically, I
+// agree to receive and sign this agreement and its addendum through DocHub. ..."
+// -- untrue once it's signed in Paddy's Gate. The wording below only swaps the
+// system's name. Approved by Theresa, Dec 14, 2026.
 export const ESIGN_HEADING = 'Electronic signing through Paddy’s Gate.'
 export const ESIGN_PARAGRAPH =
   'If I sign electronically, I agree to receive and sign this agreement and its ' +
@@ -80,7 +78,7 @@ export function luxePage2Sections({ warningSlots }) {
       'Luxe Equine LLC know before riding if a condition or change may affect safe participation or require an ' +
       'accommodation.',
     ] },
-    { heading: ESIGN_HEADING, paragraphs: [ESIGN_PARAGRAPH], pendingApproval: true },
+    { heading: ESIGN_HEADING, paragraphs: [ESIGN_PARAGRAPH] },
     { heading: '', style: 'warning', paragraphs: [
       'WARNING',
       'Under Florida law, an equine activity sponsor or equine professional is not liable for an injury to, or the death of, a ' +

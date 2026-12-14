@@ -1,6 +1,6 @@
 // Luxe Equine LLC — Boarding Stable Visitor Equine Activity Agreement (ADULT)
 // Source: "Luxe_Equine_Adult_Waiver_for_dochub_1.pdf". Pages 1-2 come from
-// luxeCommon.js. Text VERBATIM except the pending e-signing paragraph.
+// luxeCommon.js. Text VERBATIM except the e-signing paragraph (approved Dec 14, 2026).
 //
 // Signature lines (the signer draws once, then taps each line to sign it):
 //   page 2: participant acknowledging the equine warning; adult participant
@@ -20,7 +20,6 @@ export const luxeAdult_2026_12 = {
   ...LUXE_HEADER,
   shortName: 'Luxe Equine Adult Agreement',
   audience: 'Luxe Equine lessons and riding: adults 18 or older.',
-  pendingApproval: true,
   fieldsPosition: 'top',
 
   sections: [
