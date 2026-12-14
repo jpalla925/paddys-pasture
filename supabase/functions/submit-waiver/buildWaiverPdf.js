@@ -25,7 +25,8 @@ const WINANSI_EXTRAS = new Set('‘’“”–—•…§€™'.split(''))
 export function safe(value) {
   return String(value ?? '')
     .normalize('NFKC')
-    .replace(/[\r\n\t]+/g, ' ')
+    // Unicode spaces (incl. U+202F, which Intl puts before "PM") -> plain space.
+    .replace(/[\u2000-\u200b\u202f\u205f\u3000\r\n\t]+/g, ' ')
     .split('')
     .filter(ch => {
       const c = ch.charCodeAt(0)
@@ -40,7 +41,7 @@ export function formatEastern(date) {
     timeZone: 'America/New_York',
     year: 'numeric', month: 'long', day: 'numeric',
     hour: 'numeric', minute: '2-digit', second: '2-digit', timeZoneName: 'short',
-  }).format(date)
+  }).format(date).replace(/[\u00a0\u2000-\u200b\u202f]/g, ' ')
 }
 
 /**
@@ -81,7 +82,7 @@ export async function buildWaiverPdf({ template, form, signaturePng, submissionI
   const wrap = (text, font, size, maxW) => {
     const lines = []
     let line = ''
-    for (const word of String(text).split(/\s+/).filter(Boolean)) {
+    for (const word of safe(text).split(/\s+/).filter(Boolean)) {
       const attempt = line ? `${line} ${word}` : word
       if (font.widthOfTextAtSize(attempt, size) <= maxW) {
         line = attempt
@@ -178,7 +179,7 @@ export async function buildWaiverPdf({ template, form, signaturePng, submissionI
     }
     const lines = wrap(value, regular, 10, CONTENT_W - labelW)
     ensure(lines.length * 13.5)
-    page.drawText(field.label, { x: M, y: y - 10, size: 9, font: bold, color: MUTED })
+    page.drawText(safe(field.label), { x: M, y: y - 10, size: 9, font: bold, color: MUTED })
     for (const line of lines) {
       page.drawText(line, { x: M + labelW, y: y - 10, size: 10, font: regular, color: INK })
       y -= 13.5
@@ -206,14 +207,14 @@ export async function buildWaiverPdf({ template, form, signaturePng, submissionI
   for (const sig of template.signatures) {
     ensure(sigH + 70)
     y -= 10
-    page.drawText(sig.label, { x: M, y: y - 9, size: 9, font: bold, color: MUTED })
+    page.drawText(safe(sig.label), { x: M, y: y - 9, size: 9, font: bold, color: MUTED })
     y -= 14
     page.drawImage(sigImage, { x: M, y: y - sigH, width: sigW, height: sigH })
     y -= sigH + 2
     page.drawLine({ start: { x: M, y }, end: { x: M + 280, y }, thickness: 0.8, color: INK })
     y -= 12
     page.drawText(signerName, { x: M, y: y - 9, size: 9, font: regular, color: INK })
-    page.drawText(`Date: ${formatEastern(signedAt)}`, { x: M + 300, y: y - 9, size: 9, font: regular, color: INK })
+    page.drawText(safe(`Date: ${formatEastern(signedAt)}`), { x: M + 300, y: y - 9, size: 9, font: regular, color: INK })
     y -= 22
   }
 
@@ -236,7 +237,7 @@ export async function buildWaiverPdf({ template, form, signaturePng, submissionI
   for (const [label, value] of audit) {
     const lines = wrap(value, regular, 8, CONTENT_W - 110)
     ensure(lines.length * 11)
-    page.drawText(label, { x: M, y: y - 8, size: 8, font: bold, color: MUTED })
+    page.drawText(safe(label), { x: M, y: y - 8, size: 8, font: bold, color: MUTED })
     for (const line of lines) {
       page.drawText(line, { x: M + 110, y: y - 8, size: 8, font: regular, color: INK })
       y -= 11
@@ -253,7 +254,7 @@ export async function buildWaiverPdf({ template, form, signaturePng, submissionI
   // ---------------------------------------------------------------- footers
   const pages = doc.getPages()
   pages.forEach((p, i) => {
-    const footer = `${template.title} - ${template.shortName} (${template.version})   |   ID ${submissionId}   |   Page ${i + 1} of ${pages.length}`
+    const footer = safe(`${template.title} - ${template.shortName} (${template.version})   |   ID ${submissionId}   |   Page ${i + 1} of ${pages.length}`)
     const size = 7
     p.drawText(footer, {
       x: (PAGE_W - regular.widthOfTextAtSize(footer, size)) / 2,
